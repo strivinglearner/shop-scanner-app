@@ -1,14 +1,13 @@
 import {SEED} from './data.js';
+import {API_BASE} from './config.js';
 import {ean13Svg,validEAN13} from './ean.js';
 import {readBarcodes,prepareZXingModule} from './vendor/es/reader/index.js';
-const $=s=>document.querySelector(s),KEY='sk-products-v3';
+const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+' ج';
 const IC={'مشروبات':'<path d="M7 4h10l-1.2 16H8.2z"/><path d="M7.5 9h9"/>','بقالة':'<path d="M7 6h10l1 14H6z"/><path d="M9 6l1-2h4l1 2M9 12h6"/>','سناكس':'<circle cx="12" cy="12" r="8"/><path d="M9 9h.01M14.5 10h.01M10 14.5h.01M14 15h.01"/>','منظفات':'<path d="M10 3h4v3l2 2v12H8V8l2-2z"/><path d="M8 13h8"/>','أدوات':'<path d="M7 7h10v13H7z"/><path d="M10 4h4v3M12 11v5M9.5 13.5h5"/>','قرطاسية':'<path d="M6 4h12v16H6zM9 4v16M12 9h4"/>','ألبان':'<path d="M3 14l9-8 9 5v7H3z"/><path d="M9 15h.01M15 16h.01M12 12h.01"/>','عام':'<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'};
 const icon=(c,s=48)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="#12823c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[c]||IC['عام']}</svg>`;
-let products=load(),cart=[],cat='الكل',hit=null;
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.length)return v}catch{}return structuredClone(SEED)}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(products));
+let products=structuredClone(SEED),cart=[],cat='الكل',hit=null;
 const find=c=>products.find(p=>p.barcodes.includes(c));
 prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?'./vendor/zxing_reader.wasm':pre+p},fireImmediately:true});
 const stockTxt=p=>p.stock<=0?['غير متوفر',1]:p.stock<25?['كمية محدودة',1]:['متوفر',0];
@@ -20,7 +19,7 @@ function filtered(){const q=$('#q').value.trim().toLowerCase();
 function renderGrid(){const list=filtered(),q=$('#q').value.trim();
  $('#count').textContent=q||cat!=='الكل'?`${list.length} منتج`:`${products.length} منتج`;
  $('#grid').innerHTML=list.map(p=>{const [t,low]=stockTxt(p);return `<article class="pc ${hit===p.id?'hit':''}" data-id="${p.id}"><button class="pim" data-open="${p.id}" aria-label="تفاصيل ${esc(p.name)}">${icon(p.cat)}</button><div class="pb"><span class="cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><div class="pr"><b>${money(p.price)}</b><small class="${low?'low':''}">${t}</small></div><button class="add" data-add="${p.id}" ${p.stock<=0?'disabled':''}>أضف للسلة</button></div></article>`}).join('')
-  ||`<div class="empty">لا توجد منتجات مطابقة لـ "${esc(q)}".${/^\d{6,14}$/.test(q)?' الباركود غير مسجل. اضغط "مسح باركود" ثم اكتبه لربطه بمنتج.':''}</div>`;
+  ||`<div class="empty">لا توجد منتجات مطابقة لـ "${esc(q)}".${/^\d{6,14}$/.test(q)?' الباركود غير مسجل في قائمة المتجر.':''}</div>`;
  const n=products.reduce((a,p)=>a+p.barcodes.length,0);$('#stat').textContent=`${products.length} منتج، ${n} باركود`}
 function renderRows(){$('#rows').innerHTML=products.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.cat)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="bcs">${p.barcodes.map(b=>`<span class="bc">${b}</span>`).join('')}</div></td></tr>`).join('')}
 function renderTests(){const it=[];products.forEach(p=>p.barcodes.forEach(b=>{if(validEAN13(b))it.push([p,b])}));
@@ -41,12 +40,7 @@ function onCode(raw,src){let code=String(raw).trim();if(/^\d{12}$/.test(code))co
  if(p){beep();stop();$('#scan').close();cat='الكل';$('#q').value='';hit=p.id;renderChips();renderGrid();sheet(p,code);
   document.querySelector(`.pc[data-id="${p.id}"]`)?.scrollIntoView({block:'center'});setTimeout(()=>{hit=null;renderGrid()},2500)}
  else{note('باركود غير مسجل.');openUnknown(code)}}
-function openUnknown(code){$('#unk-code').textContent=code;$('#unk-sel').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
- $('#nn').value='';$('#np').value='';$('#unk').dataset.code=code;stop();if($('#scan').open)$('#scan').close();$('#dlg').showModal()}
-$('#unk').addEventListener('submit',e=>{const code=e.target.dataset.code,v=e.submitter&&e.submitter.value;if(v!=='ok')return;
- if(e.target.mode.value==='link'){const p=products.find(x=>x.id==$('#unk-sel').value);if(p&&!p.barcodes.includes(code))p.barcodes.push(code)}
- else{const name=$('#nn').value.trim();if(!name){e.preventDefault();return}products.push({id:Date.now(),name,cat:'عام',price:+$('#np').value||0,stock:0,barcodes:[code]})}
- save();renderAll();setTimeout(()=>onCode(code,'بعد الربط'),0)});
+function openUnknown(code){$('#unk-code').textContent=code;stop();if($('#scan').open)$('#scan').close();$('#dlg').showModal()}
 
 let stream=null,raf=0,busy=false,lastCode='',lastAt=0;const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 const FMT=['EAN13','EAN8','UPCA','UPCE','Code128'];
@@ -76,7 +70,14 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.targ
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 $('#open-cart').onclick=$('#bar-open').onclick=()=>$('#cartd').showModal();
 $('#cart').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='clear')cart=[];else{const i=cart.find(x=>x.id==b.dataset.id);i.qty+=+b.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i)}renderCart()};
-$('#reset').onclick=()=>{if(confirm('إعادة المنتجات إلى البيانات الأصلية؟')){localStorage.removeItem(KEY);products=structuredClone(SEED);cart=[];cat='الكل';renderAll()}};
 function renderAll(){renderChips();renderGrid();renderRows();renderTests();renderCart()}
 renderAll();
+// Catalogue comes from the Rails API (read-only). If it is asleep or unreachable we keep the baked-in data.
+async function loadApi(){
+ if(!API_BASE)return false;
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+ try{const r=await fetch(API_BASE+'/api/products',{signal:ctl.signal});if(!r.ok)throw 0;const d=await r.json();
+  if(!Array.isArray(d)||!d.length)throw 0;products=d;renderAll();return true}
+ catch{return false}finally{clearTimeout(t)}}
+loadApi().then(ok=>{if(!ok)setTimeout(loadApi,35000)});
 window.__sk={onCode,readBarcodes};

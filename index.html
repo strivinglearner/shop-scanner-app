@@ -15,7 +15,7 @@
 <div class="chips" id="chips" role="tablist" aria-label="الأقسام"></div>
 <p class="count" id="count" aria-live="polite"></p>
 <section class="grid" id="grid"></section>
-<section class="panel" aria-labelledby="h-list"><div class="head"><h2 id="h-list">قائمة الأسعار والباركودات</h2><button class="link" id="reset">إعادة ضبط البيانات</button></div><div class="tbl-wrap"><table><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>الباركودات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" aria-labelledby="h-list"><div class="head"><h2 id="h-list">قائمة الأسعار والباركودات</h2></div><div class="tbl-wrap"><table><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>الباركودات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </main>
 <footer class="foot"><div class="wrap"><span>© 2026 سوبرماركت الأمل. جميع الحقوق محفوظة.</span><span class="muted">قراءة الباركود تتم داخل المتصفح بمكتبة zxing-wasm (MIT). لا تُرسل أي صورة إلى خادم.</span></div></footer>
 <div class="bar" id="bar" hidden><div><small id="bar-n"></small><b id="bar-t"></b></div><button class="btn" id="bar-open">عرض السلة</button></div>
@@ -31,8 +31,5 @@
 
 <dialog id="cartd"><div class="dlg-h"><h2>السلة</h2><button class="x" data-close aria-label="إغلاق">×</button></div><div id="cart" class="cart"></div></dialog>
 
-<dialog id="dlg"><form method="dialog" id="unk"><h3>باركود غير مسجل</h3><p>الباركود <b dir="ltr" id="unk-code"></b> غير موجود في القاعدة.</p>
-<fieldset><legend>ماذا تريد أن تفعل؟</legend><label><input type="radio" name="mode" value="link" checked> ربطه بمنتج موجود</label><select id="unk-sel" aria-label="المنتج"></select>
-<label><input type="radio" name="mode" value="new"> إضافة منتج جديد</label><div class="new"><input id="nn" placeholder="اسم المنتج"><input id="np" type="number" min="0" step="0.5" placeholder="السعر"></div></fieldset>
-<div class="row"><button class="btn" value="ok">حفظ</button><button class="btn ghost" value="cancel" formnovalidate>إلغاء</button></div></form></dialog>
+<dialog id="dlg"><div class="dlg-h"><h3>باركود غير مسجل</h3><button class="x" data-close aria-label="إغلاق">×</button></div><p>الباركود <b dir="ltr" id="unk-code"></b> غير موجود في قائمة المتجر. إضافة المنتجات وتعديلها من لوحة الإدارة فقط.</p><div class="row"><button class="btn ghost" data-close>إغلاق</button></div></dialog>
 <script type="module" src="app.js"></script></body></html>
