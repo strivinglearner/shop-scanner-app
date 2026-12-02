@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سكانر المحل | مسح الباركود وربطه بالمنتجات</title>
+<meta name="description" content="امسح باركود أي منتج بالكاميرا، وشاهد اسمه وسعره ومخزونه، مع دعم عدة باركودات للمنتج الواحد.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap bar"><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fca311"/><path d="M7 9v14M11 9v14M15 9v14M19 9v8M23 9v14M25 9v14" stroke="#14213d" stroke-width="2"/></svg><span>سكانر المحل</span></div>
+<div class="bar-end"><span class="chip" id="stat-prod"></span><button class="link" id="reset">إعادة ضبط البيانات</button></div></div></header>
+<main class="wrap">
+<section class="intro"><h1>امسح الباركود، اعرف المنتج فوراً</h1><p>كل منتج قد يكون له أكثر من باركود (عبوة قديمة، كرتونة، دفعة مستوردة). التطبيق يجمعها تحت اسم واحد.</p></section>
+<div class="cols">
+<section class="panel scan" aria-labelledby="h-scan"><h2 id="h-scan">المسح</h2>
+<div class="cam" id="cam"><video id="video" playsinline muted></video><div class="frame" aria-hidden="true"><i></i></div><p class="cam-hint" id="cam-hint">الكاميرا متوقفة</p></div>
+<div class="row"><button class="btn" id="start">تشغيل الكاميرا</button><button class="btn ghost" id="stop" hidden>إيقاف</button><label class="btn ghost file">من صورة<input type="file" accept="image/*" id="file" hidden></label></div>
+<form id="manual" class="manual"><label for="code">أو اكتب الباركود يدوياً</label><div class="row"><input id="code" inputmode="numeric" dir="ltr" placeholder="6221030000011" autocomplete="off"><button class="btn dark">بحث</button></div></form>
+<p class="note" id="scan-note" role="status"></p></section>
+<section class="panel result" aria-live="polite" aria-labelledby="h-res"><h2 id="h-res">النتيجة</h2><div id="result" class="empty">لم يتم مسح أي باركود بعد. جرّب أحد الباركودات بالأسفل.</div>
+<h3 class="sub">الفاتورة الحالية</h3><div id="cart" class="cart"></div></section>
+</div>
+<section class="panel" aria-labelledby="h-test"><h2 id="h-test">باركودات للتجربة</h2><p class="muted">وجّه الكاميرا إلى الشاشة، أو اضغط على أي باركود لمحاكاة المسح. لاحظ أن عدة باركودات تفتح نفس المنتج.</p><div id="tests" class="tests"></div></section>
+<section class="panel" aria-labelledby="h-cat"><div class="head"><h2 id="h-cat">قاعدة المنتجات</h2><input id="q" type="search" placeholder="ابحث بالاسم أو الباركود" aria-label="بحث"></div><div class="tbl-wrap"><table><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>الباركودات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="unk"><h3>باركود غير مسجل</h3><p>الباركود <b dir="ltr" id="unk-code"></b> غير موجود في القاعدة.</p>
+<fieldset><legend>ماذا تريد أن تفعل؟</legend><label><input type="radio" name="mode" value="link" checked> ربطه بمنتج موجود</label><select id="unk-sel" aria-label="المنتج"></select>
+<label><input type="radio" name="mode" value="new"> إضافة منتج جديد</label><div class="new"><input id="nn" placeholder="اسم المنتج"><input id="np" type="number" min="0" step="0.5" placeholder="السعر"></div></fieldset>
+<div class="row"><button class="btn" value="ok">حفظ</button><button class="btn ghost" value="cancel" formnovalidate>إلغاء</button></div></form></dialog>
+<footer class="foot"><div class="wrap"><span>© 2026 سكانر المحل. جميع الحقوق محفوظة.</span><span class="muted">قراءة الباركود تتم داخل المتصفح بمكتبة zxing-wasm (MIT). لا تُرسل أي صورة إلى خادم.</span></div></footer>
+<script type="module" src="app.js"></script></body></html>
