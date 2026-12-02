@@ -1,26 +1,36 @@
-# Shop Scanner: Arabic RTL barcode scanner (demo)
+# سوبرماركت الأمل | Shop Scanner
 
-An Arabic (RTL) shop barcode scanner that links barcodes to products, built as a demo project. **Demo only. Not client work.**
+واجهة متجر إلكتروني لسوبرماركت **افتراضي** (بيانات ومنتجات غير حقيقية) — تسوّق، بحث، ومسح باركود.
 
-Live demo: https://shop-scanner-app.pages.dev/
+## المميزات
 
-## How to open it
+- تصفّح المنتجات والأسعار حسب القسم، مع عدّاد مخزون
+- بحث بالاسم أو برقم الباركود من شريط البحث في الأعلى
+- **مسح الباركود بالكاميرا** داخل المتصفح مباشرة عبر مكتبة [zxing-wasm](https://github.com/zxing-wasm/zxing-wasm) (رخصة MIT) — لا تُرسل أي صورة إلى خادم
+- إمكانية قراءة الباركود من صورة، أو إدخاله يدوياً
+- باركودات للتجربة داخل لوحة المسح تفتح بطاقة المنتج مباشرة
+- ربط باركود غير مسجّل بمنتج موجود أو إضافة منتج جديد (يُحفظ محلياً في المتصفح)
+- سلة تسوّق بسيطة مع شريط سفلي ثابت
 
-No build step, no framework. Open `index.html` in a browser, or serve the folder with any static server. Camera scanning needs HTTPS or localhost.
+## التقنية
 
-## What's inside
+ملفات ثابتة فقط: HTML + CSS + JavaScript (ES modules) — بلا خادم ولا قاعدة بيانات.
 
-- `index.html`: camera panel, result card, sample barcodes
-- `app.js`: scan handling and product lookup
-- `data.js`: product data
-- `ean.js`, `style.css`
-- `vendor/`: zxing-wasm barcode reader (see `vendor/ZXING-WASM-LICENSE`)
-- `critique.md`: self-critique notes from the build
+```
+index.html    الصفحة الرئيسية
+style.css     التنسيقات (RTL، متجاوبة مع الجوال)
+app.js        منطق المتجر والمسح والسلة
+data.js       كتالوج تجريبي (منتج وباركوداته)
+ean.js        رسم باركود EAN-13 كـ SVG للتجربة
+vendor/       مكتبة zxing-wasm ورخصتها
+```
 
-## What's mocked
+## التشغيل محلياً
 
-- Products and barcodes are sample data. Nothing is stored or sent anywhere.
+أي خادم ملفات ثابتة يكفي، مثلاً:
 
-## Hosting
+```
+npx serve .
+```
 
-Static files on Cloudflare Pages.
+ثم افتح العنوان الظاهر. مسح الكاميرا يتطلب HTTPS أو localhost.
