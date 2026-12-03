@@ -1,5 +1,4 @@
 import {SEED} from './data.js';
-import {API_BASE} from './config.js';
 import {ean13Svg,validEAN13} from './ean.js';
 import {readBarcodes,prepareZXingModule} from './vendor/es/reader/index.js';
 const $=s=>document.querySelector(s);
@@ -72,12 +71,5 @@ $('#open-cart').onclick=$('#bar-open').onclick=()=>$('#cartd').showModal();
 $('#cart').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='clear')cart=[];else{const i=cart.find(x=>x.id==b.dataset.id);i.qty+=+b.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i)}renderCart()};
 function renderAll(){renderChips();renderGrid();renderRows();renderTests();renderCart()}
 renderAll();
-// Catalogue comes from the Rails API (read-only). If it is asleep or unreachable we keep the baked-in data.
-async function loadApi(){
- if(!API_BASE)return false;
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
- try{const r=await fetch(API_BASE+'/api/products',{signal:ctl.signal});if(!r.ok)throw 0;const d=await r.json();
-  if(!Array.isArray(d)||!d.length)throw 0;products=d;renderAll();return true}
- catch{return false}finally{clearTimeout(t)}}
-loadApi().then(ok=>{if(!ok)setTimeout(loadApi,35000)});
+// Standalone: the catalogue is bundled in data.js. No network calls.
 window.__sk={onCode,readBarcodes};
