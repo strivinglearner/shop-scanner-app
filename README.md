@@ -15,7 +15,7 @@
 
 ## التقنية
 
-واجهة ثابتة: HTML + CSS + JavaScript (ES modules)، والبيانات من خادم Rails منفصل (مستودع shop-scanner-api) عبر `config.js`.
+واجهة ثابتة مستقلة: HTML + CSS + JavaScript (ES modules)، والبيانات مضمّنة في data.js دون أي اتصال بخادم.
 
 ```
 index.html    الصفحة الرئيسية
